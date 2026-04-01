@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Application</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; }
+        #app { max-width: 600px; margin: auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+        h1 { text-align: center; }
+        input[type="text"] { width: 70%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px; border: none; background-color: #5cb85c; color: white; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #4cae4c; }
+        ul { list-style: none; padding: 0; }
+        li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #ddd; }
+        .delete { background-color: #d9534f; }
+        .delete:hover { background-color: #c9302c; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>To-Do List</h1>
+        <input type="text" id="task-input" placeholder="Add a new task...">
+        <button id="add-task">Add Task</button>
+        <ul id="task-list"></ul>
+        <div>
+            <p id="statistics"></p>
+        </div>
+    </div>
+    <script>
+        let tasks = [];
+        const taskInput = document.getElementById('task-input');
+        const taskList = document.getElementById('task-list');
+        const statistics = document.getElementById('statistics');
+
+        // Load tasks from local storage
+        function loadTasks() {
+            tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+            renderTasks();
+            updateStatistics();
+        }
+
+        // Render tasks
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${task.text}</span>
+                                <button class='delete' onclick='deleteTask(${index})'>Delete</button>`;
+                taskList.appendChild(li);
+            });
+        }
+
+        // Add task
+        document.getElementById('add-task').addEventListener('click', () => {
+            const taskText = taskInput.value.trim();
+            if (taskText) {
+                tasks.push({ text: taskText });
+                taskInput.value = '';
+                saveTasks();
+                renderTasks();
+                updateStatistics();
+            }
+        });
+
+        // Delete task
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+            updateStatistics();
+        }
+
+        // Save tasks to local storage
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            statistics.textContent = `Total tasks: ${tasks.length}`;
+        }
+
+        // Load tasks on start
+        loadTasks();
+    </script>
+</body>
+</html>
